@@ -1,111 +1,140 @@
 # Take One
 
-[Open the live app](https://take-one-shoot-day.glowingcress512.chatgpt.site/)
+**Plan one film shoot and share a call sheet that the crew can read on a phone.** Set the location and general call, schedule scenes, and give each performer their own arrival time. No sign-in is required.
 
-A single-day film call sheet for coordinators and performers. A coordinator can schedule scenes and cast separately, check whether anyone needs an earlier call, then send a phone-friendly snapshot. The sample production and cast are fictional.
+[Open the live app](https://take-one-shoot-day.glowingcress512.chatgpt.site/) · [Replay the clapperboard intro](https://take-one-shoot-day.glowingcress512.chatgpt.site/?intro=1) · [Run locally](#run-locally) · [Explore the code](#how-it-works)
 
-![Editor](screenshots/Editor.jpg)
+<a href="screenshots/Editor.jpg"><img src="screenshots/Editor.jpg" width="66%" alt="Take One editor showing the shoot location, scene schedule and cast calls"></a>
+<a href="screenshots/Mobile.jpg"><img src="screenshots/Mobile.jpg" width="28%" alt="Phone layout of the call sheet"></a>
 
-## Run on Windows, macOS or Linux
+## Try the sample shoot
 
-Use Node 22.14+ and npm. Extract the folder, open it in VS Code and run these commands in its terminal.
+The app opens with *The Last Monsoon*, a fictional production in Munnar, Kerala. The crew is called at **6:00 AM**, but Meera Nair is called at **5:30 AM** for a **6:30 AM** scene. This is why Take One keeps the general call, individual calls and scene start times separate.
 
-    npm ci
-    npm run dev
+1. Tap the clapperboard or select **Enter studio**. In **Editor**, open **Edit details** to see the date, location and general call.
+2. Open Meera’s entry and change her call to **6:15 AM**. Enter **30** minutes for makeup and costume prep, then save.
+3. Open the schedule warning. Meera would be ready at 6:45 AM, 15 minutes after scene 01 starts. Review the suggested **6:00 AM** call and apply it.
+4. Open **Call Sheet → Day reel** to see cast arrivals, the general call, scenes and breaks in time order.
+5. Choose Meera under **My Call**, then select **Share → Copy link**. Open it in a new tab to see the read-only version she receives.
 
-Open the address Vite prints. Run the checks with the following commands.
+To plan your own shoot, choose **Start new sheet**. Export the current draft first if you want to keep it.
 
-    npm test
-    npm run build
+## Build a call sheet
 
-The build type-checks the app and API, then writes the frontend to dist. To preview this static output locally run npx vite preview. Use HTTPS or localhost for microphone and clipboard features.
+| Task | Where to go |
+| --- | --- |
+| Set up the day | **Edit details** stores the production title, shoot day, date, location, general call and notes. |
+| Add performers | **Add cast** records each actor’s name, character, call time and preparation time. |
+| Schedule the work | **Add scene** records a scene number, description, start time and duration. Link cast members so the app can check their calls. |
+| Check the schedule | **Timeline** shows the day visually. Warnings flag overlapping entries, duplicate scene numbers, late cast calls and scenes running past midnight. |
+| Handle a delay | **On set → Adjust times** previews changes to remaining work. Completed scenes and checked-in actors stay fixed. |
+| Send the plan | **Call Sheet** offers a map, calendar download, plain-text brief, share link and print layout. Choose Save as PDF in the browser’s print dialog for a file copy. |
 
-## Quick demo
+[Day reel](screenshots/DayReel.jpg) · [Personal call sheet](screenshots/My-Call.jpg) · [On-set view](screenshots/On-set.jpg) · [Opening slate](screenshots/Slate.jpg) · [Figma concept](https://www.figma.com/design/7JHstDILZ6QhEZVoraKerN)
 
-1. Open Edit details and change the location. Select a scene row to change assignments. The dots open the same form.
-2. Enter the lines below in Cue and select Parse locally. Check both times before applying.
+## Import production notes with Cue
 
-       Scene 11 - Gate arrival - 2 PM
-       15:30 - Scene 12A - Monsoon chase
+Paste these lines into **Cue** and select **Generate**. Use one entry per line.
 
-3. Try “Shift all scenes by 30 minutes”. The review lists the old times. Apply, then undo.
-4. Set Meera’s call to 07:00. Expand the warning and apply the proposed earlier call. Inspect Timeline.
-5. Select Call Sheet, pick Meera under My Call, then share. Verify the link in an incognito window. Print from Call Sheet and choose Save as PDF.
-6. Export JSON from More options before starting a new day. Start new sheet is also at the bottom.
+```text
+DAY 02, Fort Kochi
+Sc 21 — Anjali reaches the pier. EXT, day. 7:15 AM
+സീൻ ൨൨ — കടൽത്തീരത്ത് ഒരു കൂടിക്കാഴ്ച. പകൽ 10.30
+Scene 23 — Aditya cafe-il ethunnu. INT, day 1 PM
+Lunch break 1:30 PM
+Scene 24 — Anjali and Aditya leave the café, after lunch
+```
 
-## Design and architecture
+**Scene desk** separates ready entries from lines that need attention. Check the proposed day and location, then use **Find open times** for the last scene. The scheduler assumes 30 minutes when a duration is missing. Review the suggested times and select **Apply** for the entries you want.
 
-React and TypeScript with Vite, Tailwind, custom CSS, Motion and Lucide. DM Serif Display headings and monospaced times separate film identity from schedule data. The illustrated Munnar header uses a generated landscape, independent birds and mist, and reduced-motion styles. All fonts are bundled.
+The parser recognises common English, Malayalam and Manglish formats, including Malayalam numerals. It preserves the original descriptions. Imported scenes join the current draft, so start a new sheet first for a different shoot day.
 
-App owns a validated Sheet and recent history. Panels renders forms, sharing and the timeline. The model contains the Zod schema, sample, time math, conflict checks and snapshot encoding. Cue handles interaction. The lowercase cue module parses and merges changes. Vitest and Testing Library cover model and interaction behaviour.
+[Scene desk screenshot](screenshots/SceneDesk.jpg) · [Shot planner screenshot](screenshots/ShotPlanner.jpg)
 
-Data stays in this browser under takeone:v1. There is one local draft and up to 20 in-memory undo steps. Full snapshots contain the entire schedule including notes. Personal snapshots contain one actor, their assigned scenes and that actor’s notes. Review descriptions before sharing. No encryption, revocation or automatic updates. Share only with intended recipients. Large sheets may require JSON or PDF. A QR code appears only for shorter URLs.
+### What works without an API key
 
-## Vercel and optional Gemini
+| Tool | Example | How it works |
+| --- | --- | --- |
+| Cue commands | `Move scene 05A to 3 PM` | Local rules match the scene and preview the edit. |
+| Ask Cue | `Who is in scene 03?` | A text classifier matches the question to supported topics. The answer comes from the current sheet. |
+| Cast idle time | Compare call times with a 30-minute buffer | The app works backwards from each performer’s first linked scene, allowing for prep and the chosen buffer. You select which changes to apply. |
+| Shot planner | Suggest framing for a sunrise scene | A small Naive Bayes classifier uses English words in descriptions and notes. You can edit each suggestion before saving. |
+| Script import | Paste headings starting with `INT.` or `EXT.` | The local parser splits scenes and matches existing character names. Check the extracted notes before sharing. |
 
-Import this folder as the repository root on Vercel. Select Vite, npm run build and dist. For a public demo disable deployment protection for production and check the production URL signed out. No database is required.
+Ask Cue supports a limited set of scheduling questions. Prep suggestions use keyword matches. Confirm travel, wardrobe and equipment needs with the crew.
 
-The static build defaults to rules-based parsing. This supports formatted scene lists, basic cast lines and bulk time shifts. It cannot reliably interpret arbitrary prose. For example 06:30 means morning. Check each proposed change.
+## Saving and sharing
 
-To enable Gemini on Vercel, configure GEMINI_API_KEY server-side, GEMINI_MODEL to a supported model for your account, and VITE_CUE_ENABLED to 1. Redeploy. Only the enable flag is public. Never prefix the key with VITE_. Use vercel dev to test the API locally. Plain Vite does not run serverless functions.
+Take One keeps **one editable draft per browser profile** in local storage. The editor supports up to 20 undo steps during the current session. Use **More options → Export JSON** to back up a draft and **Import JSON** to restore it.
 
-Generate uses the optional API to interpret natural language and screenplay excerpts. It sends the typed text, local date and schedule IDs, names, roles and times. Parse locally bypasses the API. Voice transcription depends on browser support and may use the browser vendor’s service. The API accepts bounded input, throttles per instance, requests JSON and validates the output. Cue falls back locally when unavailable. No model can execute code or save directly. Production use needs shared rate limits and quotas.
+**Shared links are snapshots.** The app compresses the selected sheet into the URL after `#sheet=`. Anyone with the link can read it. Links are unencrypted, cannot be revoked and do not receive later edits. Send a fresh link after changing the schedule.
 
-## Limits and next steps
+- **Full sheet** includes the schedule, cast and notes. Check for private details before sharing.
+- **My Call** includes the selected performer, their notes and linked scenes. It removes other cast entries, general notes and scene notes. Names in scene descriptions remain visible.
+- **Check-in status** stays out of shared links. JSON backups retain it.
+- Short links can be shared by QR code. For a sheet too large for a link, print a PDF. Calendar files use local times, so import them in the shoot’s time zone.
 
-One shoot date, no overnight rollover, three selectable covers, no live sync. The timeline uses one line per event, with colour for event type and a time ruler on desktop. Editing uses a dialog. Preparations use combined minutes. Print uses browser pagination. No live weather, team accounts or script file uploads. Next priorities are revocable shared links and daylight-aware multi-day scheduling.
+## Run locally
 
-## AI disclosure
+Use Node.js 22.14 or newer and npm. The core app runs without a database or API key.
 
-ChatGPT / Codex generated the implementation, tests and documentation. OpenAI image generation produced the landscape. The AI integration in the app is separate from those development tools. The candidate should report only their actual personal edits and time.
+```bash
+git clone https://github.com/Akshaya2720/take-one.git
+cd take-one
+npm ci
+npm run dev
+```
 
-## On set
+Open the local URL printed by Vite. Microphone and clipboard features require browser support and a secure origin such as localhost or HTTPS. Voice transcription may use the browser provider’s service.
 
-Use the On set button in the illustrated header. Mark arrivals, finish scenes and reopen an entry by selecting it again. Adjust times previews a delay or earlier start for the remaining scenes and breaks. Optionally include cast with pending assignments who have not checked in. The general call stays fixed. Re-share after schedule changes. Attendance is saved locally and included in the editor’s JSON backup, but removed from shared links.
+### Test and build
 
-Under Call Sheet, Map opens the location in Google Maps. Calendar downloads a floating local-time ICS file for the general call and scenes, or the selected actor’s call and assigned scenes. Import it in the shoot’s time zone. Copy brief makes a plain-text schedule. Cue also recognises “Move scene 05A to 3 PM” and “Change Meera’s call time to 6 AM” locally.
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Run Vitest and React Testing Library tests for editing, time parsing, conflicts, sharing, imports and API fallback. |
+| `npm run build` | Type-check the app and API, then build the frontend in `dist/`. |
+| `npx vite preview` | Serve the production frontend locally after building. |
 
-![On set](screenshots/On-set.jpg)
+The [test suite](src/app.test.tsx) includes simulated Gemini responses. It does not require a live API key.
 
-## Film Studio edition
+## Optional Gemini integration
 
-[Editable Figma concept](https://www.figma.com/design/7JHstDILZ6QhEZVoraKerN) for the editor and shot planner. Choose the camera, waterfront or jeep artwork in Edit details. The cover is independent of the map location.
+Gemini can turn free-form production instructions into proposed edits. The default local workflow remains available if the service is unavailable.
 
-Open Shot planner to preview editable framing suggestions for unfinished scenes. The on-device classifier uses a tiny English vocabulary. Lens hints are creative starting points. The full sheet includes saved shot labels.
+1. Create a key in [Google AI Studio](https://aistudio.google.com/apikey).
+2. For local development, copy [`.env.example`](.env.example) to `.env.local` beside `package.json`. Fill in the values below and run `npx vercel dev`. The Vite development server alone does not run `api/cue.ts`.
+3. For Vercel, import the repository with the Vite preset, use `npm run build` and publish `dist/`. Add the variables in the project’s environment settings and redeploy.
 
-Expand Cue, choose Script example, then Generate. Lines beginning INT., EXT. or INT/EXT. start scenes. The local parser recognises existing character names and proposes unused scene numbers. It stores the first 300 characters of each scene body as editable notes. Review and remove sensitive excerpts before applying and sharing. Suggest open times respects existing calls, prep and breaks and assumes 30 minutes for unspecified durations. It leaves times blank if no slot remains. Review the result before applying.
+| Variable | Value | Scope |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | Your private Gemini key | Server only |
+| `GEMINI_MODEL` | `gemini-flash-latest` or a supported model ID | Server only |
+| `VITE_CUE_ENABLED` | `1` | Public feature flag |
 
-The new features run locally without a Gemini key. Only the optional cloud integration uses a large language model.
+**Never commit a key or put it in a variable starting with `VITE_`.** Cloud extraction sends the entered text, local date and schedule details, including names, roles, IDs and times, to Google. Choose **Parse locally** to keep that step on the device.
 
-## Scene desk and Day reel
+To check the integration, enter `Set the production title to Rainfall and move the general call to 7 AM` and select **Generate**. The review identifies the source as **Gemini** or **Local parser**. Proposed changes require confirmation. The server validates the response and limits requests per instance. Set provider quotas before enabling a public deployment.
 
-Open Cue, select Mixed-language demo, then Generate. The local line parser recognises Sc, Scene, സീൻ, Malayalam numerals, dotted times, INT/EXT, day or night markers, day and location headers and common breaks. Keep one entry per line. The parser preserves Manglish descriptions as written. It does not translate prose. Use explicit AM/PM or a 24-hour clock for precise scheduling.
+## How it works
 
-Review the proposed day and location before applying. Imported rows join the current draft. Use Start new sheet first when the shoot is a different day. Select To review for missing times or duplicates. Update an existing scene only by ticking its update box. Skipped lines are excluded. If you apply only the ready entries, unresolved source lines remain in Cue until you navigate away. Find open times reserves 30 minutes for unspecified durations and will not resolve “after lunch” without a timed lunch. Check any schedule warnings and adjust the times before sharing.
+The frontend uses React, TypeScript, Vite, Tailwind CSS and Motion. Zod validates the sheet and proposed edits. The two server entry points share the same Gemini handler.
 
-Open Call Sheet and select Day reel to combine crew call, actors, scenes and breaks in chronological order. Filter by type or choose an actor from My Call. Printing uses the full split layout for the current selection.
+| File | Responsibility |
+| --- | --- |
+| [App.tsx](src/App.tsx) | Coordinates the draft, views, saving and undo. |
+| [model.ts](src/model.ts) | Defines the sheet schema, sorts times, checks conflicts and creates shareable snapshots. |
+| [Panels.tsx](src/Panels.tsx) and [Production.tsx](src/Production.tsx) | Render the forms, timeline, sharing, on-set controls and calendar export. |
+| [Cue.tsx](src/Cue.tsx) and [cue.ts](src/cue.ts) | Route instructions, preview edits and merge approved changes. |
+| [notes.ts](src/notes.ts) and [Desk.tsx](src/Desk.tsx) | Parse multilingual notes and display the import review and day reel. |
+| [Assistant.tsx](src/Assistant.tsx) and [Studio.tsx](src/Studio.tsx) | Answer schedule questions, calculate call adjustments and suggest shots. |
+| [api/cue.ts](api/cue.ts), [worker/index.ts](worker/index.ts) and [serverCue.ts](src/serverCue.ts) | Handle Vercel and Worker requests, call Gemini and validate replies. |
 
-![Scene desk](screenshots/SceneDesk.jpg)
+Times are stored as zero-padded `HH:mm` values. Sorting these strings puts a single day in chronological order. For calculations, the app converts times to minutes. The latest feasible cast call is the first assigned scene’s start time minus preparation time.
 
-## Opening slate and Ask Cue
+## Scope and next steps
 
-Open [the entrance](https://take-one-shoot-day.glowingcress512.chatgpt.site/?intro=1) to replay the slate. A tap triggers a single clap with no voice. Shared sheets bypass the intro. The normal editor shows it once per tab session.
+The current version covers one shoot date. Overnight schedules, live collaboration and account-based permissions are outside its scope. The next priorities are revocable links, schedule revisions that recipients can see, and support for shoots that continue past midnight.
 
-Click the Cue field and choose Ask Cue. Try “Who is in scene 03?” or select Cast idle time. Review the proposed calls and select only the people whose travel and wardrobe needs allow a change. Prep hints come from keywords and need a human review. The assistant works locally without a key and handles a limited set of schedule questions.
+## AI tools used in development
 
-![Opening slate](screenshots/Slate.jpg)
-
-### Cloud extraction setup
-
-1. Create a key at https://aistudio.google.com/apikey. Keep it private.
-2. On Vercel, open your project settings and choose Environment Variables. Set GEMINI_API_KEY to the key, GEMINI_MODEL to gemini-flash-latest or a supported Flash model ID, and VITE_CUE_ENABLED to 1. Select Production and redeploy.
-3. For development only, copy .env.example to .env.local next to package.json. Fill in the key there. Run npx vercel dev. Never commit .env.local.
-4. In Cue, type “Set the production title to Rainfall and move the general call to 7 AM” and press Generate. A successful cloud response shows Gemini in Review changes. Local parser indicates the local fallback. Ask Cue questions, scene lists handled by Scene Desk, and camera suggestions stay local.
-
-Vercel runs api/cue.ts. The hosted Worker runs the same extraction logic and detects GEMINI_API_KEY at runtime. Cloud extraction sends the input and schedule details including names to Google. Use fictional data for testing and configure project quotas before public use. The sample rate limit is per server instance.
-
-### Clapperboard entrance
-
-Tap the board, swipe it left or press Enter studio. The AI-generated clapperboard in src/Slate.tsx pivots around the top screw, closes and exits left. Reduced motion skips the pull. The crew URL still bypasses the entrance.
-
-The downloadable project builds for Vercel. The managed deployment also includes a Worker build target. Both use src/serverCue.ts to validate cloud responses. With no hosted secret the local parser remains available. Use a newly created server secret and keep it out of chat, source control, screenshots and all client settings.
+ChatGPT and Codex helped implement the interface, scheduling logic, tests and documentation. OpenAI image generation produced the clapperboard and location artwork. The optional Gemini integration runs separately when configured.
